@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biyooshi Language Bot: English Practice</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        'serif-display': ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        'brand-primary': '#4f46e5',
+                        'brand-secondary': '#10b981',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Custom Scrollbar for history */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.5);
+            border-radius: 20px;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+        .dark .glass-panel {
+            background: rgba(31, 41, 55, 0.8);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 transition-colors duration-300 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        
+        // --- Icons (SVGs) ---
+        const Icons = {
+            Microphone: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+                    <path d="M8.25 4.5a3.75 3.75 0 117.5 0v8.25a3.75 3.75 0 11-7.5 0V4.5z" />
+                    <path d="M6 10.5a.75.75 0 01.75.75v1.5a5.25 5.25 0 1010.5 0v-1.5a.75.75 0 011.5 0v1.5a6.751 6.751 0 01-6 6.709v2.291h3a.75.75 0 010 1.5h-7.5a.75.75 0 010-1.5h3v-2.291a6.751 6.751 0 01-6-6.709v-1.5A.75.75 0 016 10.5z" />
+                </svg>
+            ),
+            Speaker: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                </svg>
+            ),
+            Sun: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0z" />
+                </svg>
+            ),
+            Moon: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                </svg>
+            ),
+            ArrowRight: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+            ),
+            Loading: ({ className }) => (
+                <svg className={`animate-spin ${className}`} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            ),
+            Key: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+                </svg>
+            ),
+            Logo: () => (
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-gray-300 dark:border-gray-700 bg-blue-100 flex items-center justify-center text-2xl">
+                    🐋
+                </div>
+            )
+        };
+
+        // --- Services ---
+        const geminiService = {
+            analyze: async (apiKey, text, dialect, targetLang) => {
+                if (!text) throw new Error("No text provided");
+                if (!apiKey) throw new Error("API Key is missing");
+                
+                const dialectName = dialect === 'en-GB' ? 'British English' : 'American English';
+                
+                // Map for better prompt instructions
+                const langMap = {
+                    'en': 'English',
+                    'es': 'Spanish',
+                    'fr': 'French',
+                    'de': 'German',
+                    'it': 'Italian',
+                    'ja': 'Japanese',
+                    'ko': 'Korean',
+                    'zh-CN': 'Mandarin Chinese',
+                    'hi': 'Hindi',
+                    'pt': 'Portuguese',
+                    'ru': 'Russian',
+                    'id': 'Indonesian'
+                };
+
+                const targetLangName = langMap[targetLang] || 'English';
+
+                const prompt = `
+                    You are an expert English tutor and examiner familiar with CEFR and IELTS standards. 
+                    Analyze the following text spoken by an ESL learner targeting ${dialectName}.
+                    Input Text: "${text}"
+                    
+                    Evaluate the text based on standard English grammar and vocabulary rules, referencing CEFR levels (A1-C2) and IELTS marking criteria (Grammatical Range & Accuracy, Lexical Resource).
+
+                    Return a JSON object with this exact structure:
+                    {
+                        "originalText": "The input text",
+                        "correctedText": "The grammatically correct version",
+                        "correctnessPercentage": 0-100 integer representing grammatical accuracy and naturalness based on standard English.",
+                        "cefrLevel": "Estimated CEFR Level (e.g., A1, A2, B1, B2, C1, C2)",
+                        "ieltsEstimate": "Estimated IELTS Band score for this sentence (e.g., 5.0, 6.5, 8.0)",
+                        "mistakes": [
+                            {
+                                "mistake": "The specific wrong part",
+                                "explanation": "Why it is wrong based on grammar rules (explain in ${targetLangName})",
+                                "suggestion": "The corrected phrase"
+                            }
+                        ],
+                        "improvements": ["Alternative natural phrasing 1", "Alternative natural phrasing 2"]
+                    }
+                    Only return the JSON.
+                `;
+
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            role: 'user',
+                            parts: [{ text: prompt }]
+                        }],
+                        generationConfig: {
+                            responseMimeType: "application/json"
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `API Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (!resultText) {
+                    throw new Error("No response content from API");
+                }
+
+                return JSON.parse(resultText);
+            }
+        };
+
+        // --- Components ---
+
+        const ScoreCircle = ({ score }) => {
+            const size = 120;
+            const strokeWidth = 10;
+            const center = size / 2;
+            const radius = center - strokeWidth;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (score / 100) * circumference;
+            
+            let colorClass = 'text-brand-secondary';
+            if (score < 75) colorClass = 'text-yellow-500';
+            if (score < 50) colorClass = 'text-red-500';
+
+            return (
+                <div className="relative" style={{ width: size, height: size }}>
+                    <svg className="w-full h-full transform -rotate-90">
+                        <circle cx={center} cy={center} r={radius} stroke="currentColor" strokeWidth={strokeWidth} fill="transparent" className="text-gray-200 dark:text-gray-700" />
+                        <circle cx={center} cy={center} r={radius} stroke="currentColor" strokeWidth={strokeWidth} fill="transparent"
+                            strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round" className={`${colorClass} transition-all duration-1000 ease-out`} />
+                    </svg>
+                    <div className="absolute inset-0 flex items-center justify-center flex-col">
+                        <span className={`text-3xl font-bold ${colorClass}`}>{score}</span>
+                        <span className={`text-xs font-semibold ${colorClass}`}>%</span>
+                    </div>
+                </div>
+            );
+        };
+
+        const MistakeCard = ({ mistake, dialect }) => {
+            const speak = (text) => {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = dialect;
+                window.speechSynthesis.speak(utterance);
+            };
+
+            return (
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50 rounded-lg p-4">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="line-through text-red-500 decoration-2">{mistake.mistake}</span>
+                        <Icons.ArrowRight className="w-4 h-4 text-gray-400" />
+                        <span className="text-brand-secondary font-bold">{mistake.suggestion}</span>
+                        <button onClick={() => speak(mistake.suggestion)} className="ml-2 text-gray-400 hover:text-brand-primary">
+                            <Icons.Speaker className="w-5 h-5" />
+                        </button>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">{mistake.explanation}</p>
+                </div>
+            );
+        };
+
+        const HistoryItem = ({ item }) => {
+            const date = new Date(item.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            return (
+                <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm flex gap-4 items-start">
+                    <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm border-2 
+                        ${item.correctnessPercentage >= 75 ? 'bg-green-100 text-green-700 border-green-200' : 
+                          item.correctnessPercentage >= 50 ? 'bg-yellow-100 text-yellow-700 border-yellow-200' : 
+                          'bg-red-100 text-red-700 border-red-200'}`}>
+                        {item.correctnessPercentage}%
+                    </div>
+                    <div className="flex-grow min-w-0">
+                        <div className="flex justify-between items-baseline mb-1">
+                            <span className="text-xs text-gray-400">{date}</span>
+                            <div className="flex gap-2">
+                                {item.cefrLevel && <span className="text-xs font-semibold bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-gray-600 dark:text-gray-300">{item.cefrLevel}</span>}
+                            </div>
+                        </div>
+                        <p className="text-gray-800 dark:text-gray-200 text-sm truncate italic">"{item.originalText}"</p>
+                        <p className="text-brand-secondary text-sm font-medium mt-1 truncate">→ {item.correctedText}</p>
+                    </div>
+                </div>
+            );
+        };
+
+        // Modal for API Key Input
+        const ApiKeyModal = ({ isOpen, onSave, onClose }) => {
+            const [inputKey, setInputKey] = React.useState('');
+
+            if (!isOpen) return null;
+
+            return (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full p-6 animate-fade-in border border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center gap-3 mb-4 text-brand-primary">
+                            <Icons.Key className="w-8 h-8" />
+                            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Setup API Key</h2>
+                        </div>
+                        <p className="text-gray-600 dark:text-gray-300 mb-4 text-sm leading-relaxed">
+                            Biyooshi Bot uses Google Gemini AI to analyze your English. To use it, you need a free API Key.
+                        </p>
+                        <ol className="list-decimal list-inside text-sm text-gray-500 dark:text-gray-400 mb-6 space-y-2">
+                            <li>Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" className="text-brand-primary underline hover:text-indigo-400">Google AI Studio</a>.</li>
+                            <li>Click "Create API key".</li>
+                            <li>Copy the key and paste it below.</li>
+                        </ol>
+                        <input 
+                            type="password" 
+                            placeholder="Paste your API Key here (starts with AIza...)" 
+                            value={inputKey}
+                            onChange={(e) => setInputKey(e.target.value)}
+                            className="w-full p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-brand-primary outline-none mb-4 text-gray-900 dark:text-white"
+                        />
+                        <div className="flex justify-end gap-3">
+                            <button onClick={onClose} className="px-4 py-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">Cancel</button>
+                            <button 
+                                onClick={() => onSave(inputKey)} 
+                                disabled={!inputKey.trim()}
+                                className="px-6 py-2 bg-brand-primary text-white rounded-lg font-semibold hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            >
+                                Save Key
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [theme, setTheme] = React.useState('dark');
+            const [dialect, setDialect] = React.useState('en-US');
+            const [targetLang, setTargetLang] = React.useState('en');
+            const [inputMode, setInputMode] = React.useState('type');
+            const [textInput, setTextInput] = React.useState('');
+            const [isRecording, setIsRecording] = React.useState(false);
+            const [isAnalyzing, setIsAnalyzing] = React.useState(false);
+            const [analysis, setAnalysis] = React.useState(null);
+            const [error, setError] = React.useState(null);
+            const [history, setHistory] = React.useState([]);
+            const [showHistory, setShowHistory] = React.useState(false);
+            
+            // API Key State
+            const [userApiKey, setUserApiKey] = React.useState('');
+            const [showApiKeyModal, setShowApiKeyModal] = React.useState(false);
+
+            const recognitionRef = React.useRef(null);
+
+            // Init
+            React.useEffect(() => {
+                // Theme
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) setTheme('dark');
+                
+                // History
+                const savedHistory = localStorage.getItem('practiceHistory');
+                if (savedHistory) setHistory(JSON.parse(savedHistory));
+
+                // Check for API Key
+                const savedKey = localStorage.getItem('gemini_api_key');
+                if (savedKey) {
+                    setUserApiKey(savedKey);
+                } else {
+                    setShowApiKeyModal(true);
+                }
+            }, []);
+
+            // Theme Effect
+            React.useEffect(() => {
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }, [theme]);
+
+            // Speech Recognition Setup
+            React.useEffect(() => {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    recognitionRef.current = new SpeechRecognition();
+                    recognitionRef.current.continuous = true;
+                    recognitionRef.current.interimResults = true;
+                    recognitionRef.current.lang = dialect;
+
+                    recognitionRef.current.onresult = (event) => {
+                        let final = '';
+                        for (let i = event.resultIndex; i < event.results.length; ++i) {
+                            if (event.results[i].isFinal) {
+                                final += event.results[i][0].transcript;
+                            }
+                        }
+                        if (final) {
+                            setTextInput(prev => prev + ' ' + final);
+                            handleStopRecording();
+                            handleAnalyze(final); 
+                        }
+                    };
+
+                    recognitionRef.current.onerror = (event) => {
+                        console.error("Speech Error", event.error);
+                        setIsRecording(false);
+                        setError("Microphone error: " + event.error);
+                    };
+                }
+            }, [dialect]);
+
+            const toggleTheme = () => setTheme(prev => prev === 'light' ? 'dark' : 'light');
+
+            const saveApiKey = (key) => {
+                setUserApiKey(key);
+                localStorage.setItem('gemini_api_key', key);
+                setShowApiKeyModal(false);
+            };
+
+            const handleAnalyze = async (text, langOverride) => {
+                // Check if API key is present
+                if (!userApiKey) {
+                    setShowApiKeyModal(true);
+                    return;
+                }
+
+                const textToAnalyze = text || textInput;
+                const langToUse = langOverride !== undefined ? langOverride : targetLang;
+
+                if (!textToAnalyze.trim()) return;
+                
+                setIsAnalyzing(true);
+                setError(null);
+                setAnalysis(null);
+
+                try {
+                    // Use userApiKey here instead of hardcoded const
+                    const result = await geminiService.analyze(userApiKey, textToAnalyze, dialect, langToUse);
+                    const newAnalysis = { ...result, id: Date.now(), timestamp: Date.now() };
+                    
+                    setAnalysis(newAnalysis);
+                    const newHistory = [newAnalysis, ...history];
+                    setHistory(newHistory);
+                    localStorage.setItem('practiceHistory', JSON.stringify(newHistory));
+                } catch (err) {
+                    setError(err.message || "Analysis failed. Check your API Key or internet connection.");
+                    // If error implies invalid key, maybe show modal again? 
+                    if (err.message.includes('400') || err.message.includes('API Key')) {
+                         // Optional: could prompt to re-enter key
+                    }
+                    console.error(err);
+                } finally {
+                    setIsAnalyzing(false);
+                }
+            };
+
+            const handleLanguageChange = (e) => {
+                const newLang = e.target.value;
+                setTargetLang(newLang);
+                
+                if (analysis && analysis.originalText) {
+                    handleAnalyze(analysis.originalText, newLang);
+                }
+            };
+
+            const handleToggleRecord = () => {
+                if (isRecording) {
+                    handleStopRecording();
+                } else {
+                    setTextInput('');
+                    setAnalysis(null);
+                    setError(null);
+                    setIsRecording(true);
+                    recognitionRef.current?.start();
+                }
+            };
+
+            const handleStopRecording = () => {
+                setIsRecording(false);
+                recognitionRef.current?.stop();
+            };
+
+            const clearHistory = () => {
+                setHistory([]);
+                localStorage.removeItem('practiceHistory');
+            };
+
+            return (
+                <div className="flex flex-col items-center w-full max-w-4xl mx-auto p-4 md:p-8">
+                    {/* API Key Modal */}
+                    <ApiKeyModal 
+                        isOpen={showApiKeyModal} 
+                        onSave={saveApiKey} 
+                        onClose={() => setShowApiKeyModal(false)} 
+                    />
+
+                    {/* Header */}
+                    <header className="w-full flex items-center justify-between mb-8">
+                        <button 
+                            onClick={() => setShowApiKeyModal(true)} 
+                            className="p-2 text-gray-400 hover:text-brand-primary" 
+                            title="Update API Key"
+                        >
+                            <Icons.Key className="w-6 h-6" />
+                        </button>
+                        <div className="flex items-center gap-3">
+                            <Icons.Logo />
+                            <h1 className="font-serif-display text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight text-center">
+                                Biyooshi Language Bot
+                            </h1>
+                        </div>
+                        <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors">
+                            {theme === 'light' ? <Icons.Moon className="w-6 h-6" /> : <Icons.Sun className="w-6 h-6" />}
+                        </button>
+                    </header>
+                    
+                    <p className="font-serif-display font-semibold text-xl text-gray-500 dark:text-gray-400 mb-6 text-center">
+                        Practice writing. Get instant feedback.
+                    </p>
+
+                    {/* Controls */}
+                    <div className="w-full max-w-xs mb-8 flex flex-col gap-4">
+                        <div className="flex flex-col items-center">
+                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Choose your dialect</label>
+                            <select 
+                                value={dialect} 
+                                onChange={(e) => setDialect(e.target.value)}
+                                className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-md py-2 px-4 shadow-sm focus:ring-2 focus:ring-brand-primary outline-none dark:text-white transition-colors"
+                            >
+                                <option value="en-GB">British English 🇬🇧</option>
+                                <option value="en-US">American English 🇺🇸</option>
+                            </select>
+                        </div>
+
+                        <div className="flex border-b border-gray-300 dark:border-gray-700">
+                            <button 
+                                onClick={() => setInputMode('type')}
+                                className={`flex-1 py-3 font-semibold text-center transition-colors ${inputMode === 'type' ? 'border-b-2 border-brand-primary text-brand-primary' : 'text-gray-500 dark:text-gray-400'}`}
+                            >
+                                Type
+                            </button>
+                            <button 
+                                onClick={() => setInputMode('speak')}
+                                className={`flex-1 py-3 font-semibold text-center transition-colors ${inputMode === 'speak' ? 'border-b-2 border-brand-primary text-brand-primary' : 'text-gray-500 dark:text-gray-400'}`}
+                            >
+                                Speak
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Input Area */}
+                    <main className="w-full max-w-2xl flex flex-col gap-6 animate-fade-in">
+                        {inputMode === 'speak' ? (
+                            <div className="flex flex-col items-center gap-6 py-8">
+                                <p className="text-gray-600 dark:text-gray-400">Press the button and say something.</p>
+                                <button 
+                                    onClick={handleToggleRecord}
+                                    disabled={isAnalyzing}
+                                    className={`relative w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg ${
+                                        isRecording ? 'bg-red-600 animate-pulse' : 'bg-brand-primary hover:bg-indigo-600'
+                                    } ${isAnalyzing ? 'bg-gray-400 cursor-not-allowed' : ''}`}
+                                >
+                                    {isAnalyzing ? (
+                                        <Icons.Loading className="w-10 h-10 text-white" />
+                                    ) : (
+                                        <Icons.Microphone className="w-10 h-10 text-white" />
+                                    )}
+                                    {isRecording && <span className="absolute inset-0 rounded-full border-4 border-red-400 animate-ping"></span>}
+                                </button>
+                                <p className="text-sm text-gray-500 h-4">
+                                    {isRecording ? 'Listening...' : isAnalyzing ? 'Analyzing...' : 'Click to start speaking'}
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col gap-4">
+                                <textarea 
+                                    value={textInput}
+                                    onChange={(e) => setTextInput(e.target.value)}
+                                    placeholder="Type a sentence here and I'll check it for mistakes."
+                                    className="w-full p-4 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 focus:ring-2 focus:ring-brand-primary outline-none transition-colors min-h-[120px] text-lg dark:text-white resize-none"
+                                    disabled={isAnalyzing}
+                                />
+                                <button 
+                                    onClick={() => handleAnalyze()}
+                                    disabled={!textInput.trim() || isAnalyzing}
+                                    className="w-full py-3 bg-brand-primary text-white font-semibold rounded-lg shadow-md hover:bg-indigo-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all flex justify-center items-center gap-2"
+                                >
+                                    {isAnalyzing ? <><Icons.Loading className="w-5 h-5"/> Analyzing...</> : 'Analyze Text'}
+                                </button>
+                            </div>
+                        )}
+
+                        <p className="text-xs text-center text-gray-400 dark:text-gray-500">
+                            Unlimited practice. No daily limits.
+                        </p>
+
+                        {/* Error Message */}
+                        {error && (
+                            <div className="bg-red-100 dark:bg-red-900/50 border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg text-center">
+                                {error}
+                            </div>
+                        )}
+
+                        {/* Results */}
+                        {analysis && (
+                            <div className="flex flex-col gap-6 animate-fade-in">
+                                {/* Score & Correction */}
+                                <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                                    <div className="flex flex-col items-center justify-center md:col-span-1">
+                                        <h3 className="text-xl font-semibold text-brand-secondary mb-4">Accuracy</h3>
+                                        <ScoreCircle score={analysis.correctnessPercentage} />
+                                        <div className="flex gap-2 mt-4">
+                                            {analysis.cefrLevel && (
+                                                <div className="flex flex-col items-center bg-blue-50 dark:bg-blue-900/30 px-3 py-2 rounded-lg border border-blue-100 dark:border-blue-800/50">
+                                                    <span className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">CEFR</span>
+                                                    <span className="text-lg font-bold text-blue-700 dark:text-blue-300">{analysis.cefrLevel}</span>
+                                                </div>
+                                            )}
+                                            {analysis.ieltsEstimate && (
+                                                <div className="flex flex-col items-center bg-purple-50 dark:bg-purple-900/30 px-3 py-2 rounded-lg border border-purple-100 dark:border-purple-800/50">
+                                                    <span className="text-[10px] font-bold text-purple-500 uppercase tracking-wider">IELTS</span>
+                                                    <span className="text-lg font-bold text-purple-700 dark:text-purple-300">{analysis.ieltsEstimate}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="md:col-span-2 space-y-4">
+                                        <div>
+                                            <h4 className="font-semibold text-gray-500 dark:text-gray-400 text-sm mb-1">You said:</h4>
+                                            <p className="text-lg text-gray-700 dark:text-gray-300 italic">"{analysis.originalText}"</p>
+                                        </div>
+                                        <div>
+                                            <h4 className="font-semibold text-gray-500 dark:text-gray-400 text-sm mb-1">Correction:</h4>
+                                            <p className="text-lg text-green-600 dark:text-green-400 font-medium">"{analysis.correctedText}"</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Mistakes */}
+                                {analysis.mistakes && analysis.mistakes.length > 0 && (
+                                    <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                                        <h3 className="text-xl font-semibold text-brand-secondary mb-4">Breakdown</h3>
+                                        <div className="space-y-4">
+                                            {analysis.mistakes.map((m, i) => (
+                                                <MistakeCard key={i} mistake={m} dialect={dialect} />
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Improvements */}
+                                {analysis.improvements && analysis.improvements.length > 0 && (
+                                    <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                                        <h3 className="text-xl font-semibold text-brand-secondary mb-4">Other ways to say it</h3>
+                                        <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-300">
+                                            {analysis.improvements.map((imp, i) => (
+                                                <li key={i}>"{imp}"</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* History Toggle */}
+                        <div className="w-full border-t border-gray-200 dark:border-gray-700 pt-4 text-center">
+                            <button 
+                                onClick={() => setShowHistory(!showHistory)}
+                                className="text-brand-secondary hover:underline font-semibold"
+                            >
+                                {showHistory ? 'Hide' : 'Show'} Practice History ({history.length})
+                            </button>
+                        </div>
+
+                        {/* History List */}
+                        {showHistory && (
+                            <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4 space-y-4 animate-fade-in">
+                                <div className="flex justify-between items-center mb-2">
+                                    <h3 className="font-bold text-gray-700 dark:text-gray-300">Recent Sessions</h3>
+                                    {history.length > 0 && (
+                                        <button onClick={clearHistory} className="text-xs text-red-500 hover:text-red-600 hover:underline">Clear All</button>
+                                    )}
+                                </div>
+                                {history.length === 0 ? (
+                                    <p className="text-center text-gray-500 py-4">No history yet.</p>
+                                ) : (
+                                    history.map(item => <HistoryItem key={item.id} item={item} />)
+                                )}
+                            </div>
+                        )}
+                    </main>
+
+                    <div className="flex flex-col items-center mt-8">
+                        <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Translate explanations to</label>
+                        <select 
+                            value={targetLang}
+                            onChange={handleLanguageChange}
+                            className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-md py-2 px-4 shadow-sm outline-none dark:text-white text-center"
+                        >
+                            <option value="en">English (No translation)</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="it">Italian</option>
+                            <option value="ja">Japanese</option>
+                            <option value="ko">Korean</option>
+                            <option value="zh-CN">Mandarin (Simplified)</option>
+                            <option value="hi">Hindi</option>
+                            <option value="pt">Portuguese</option>
+                            <option value="ru">Russian</option>
+                            <option value="id">Indonesian</option>
+                        </select>
+                    </div>
+
+                    <footer className="w-full text-center mt-8 text-gray-500 dark:text-gray-600 text-sm">
+                        <p>Powered by Google Gemini. Designed for ESL learners.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

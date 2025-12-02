@@ -1,0 +1,12 @@
+{
+  "name": "project-mu",
+  "version": "0.0.0",
+  "homepage": "https://USERNAME.github.io/NAMA-REPO",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
+  }
+}
+n
